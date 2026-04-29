@@ -20,10 +20,40 @@ const authenticate = (req, res, next) => {
     }
 }
 
-const isAdmin = (req,res,next)=>{
-    if(req.user.role!=='admin'){
+const isAdmin = (req, res, next) => {
+    if (req.user.role !== 'admin') {
         return res.status(403).json({ message: 'Access denied. You are not an admin.' });
     }
     next();
 }
-module.exports = { authenticate, isAdmin }
+
+// const isUser = (req, res, next) => {
+//     if (req.user.role !== 'user') {
+//         return res.status(403).json({ message: 'Access denied. You are not a User.' });
+//     }
+//     next();
+// };
+
+
+const isUser = (req, res, next) => {
+    const today = new Date().getDay(); // 0 = Sunday, 6 = Saturday
+    // const today = 0;
+
+
+    // ⛔ Block weekend access for user role
+    if ((today === 0 || today === 6) && req.user.role === 'user') {
+        return res.status(403).json({
+            message: "Weekend access denied. Please try on a weekday.",
+            errorCode: "WEEKEND_BLOCKED"
+        });
+    }
+
+    // ✅ Allow access if it's not weekend or role isn't 'user'
+    if (req.user.role !== 'user') {
+        return res.status(403).json({ message: 'Access denied. You are not a User.' });
+    }
+
+    next();
+};
+
+module.exports = { authenticate, isAdmin, isUser }

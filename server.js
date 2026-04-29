@@ -4,11 +4,12 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const adminRoutes = require("./routes/adminRoutes");
 const userRoutes = require("./routes/userRoutes");
+const progressRoutes = require("./routes/progressRoutes")
 
 const app = express();
 
 // Load environment variables before using them
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 5003;
 
 // Connect to the database before defining routes
 connectDB();
@@ -21,13 +22,14 @@ app.use(express.urlencoded({ extended: true }));
 const corsOptions = {
     origin: "*", // Allow all origins (you can restrict it later)
     methods: ["GET", "PUT", "PATCH", "DELETE", "POST"], // Fixed spelling
-    allowedHeaders: ["Content-Type", "Authorization"], // Fixed `Content-type` to `Content-Type`
+    allowedHeaders: ["Content-Type", "Authorization", "x-auth-token"], // Fixed `Content-type` to `Content-Type`
 };
 app.use(cors(corsOptions));
 
 // Define routes
 app.use("/api/admin", adminRoutes);
 app.use("/api/user", userRoutes);
+app.use("/api/progress", progressRoutes);
 
 // Global error handler (optional but recommended)
 app.use((err, req, res, next) => {
